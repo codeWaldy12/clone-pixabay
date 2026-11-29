@@ -8,7 +8,9 @@ import {
 
 initTheme();
 
-const medias = await getDatasPixabay("../images.json");
+const medias = await getDatasPixabay('../images.json');
+
+const firstFiftyTwoMedias = medias.filter(media => media.id < 52);
 
 const savedFavorites = getStorage("favorites");
 
@@ -18,7 +20,7 @@ medias.forEach((media) => {
     media.isFavorite = favorites.has(media.id);
 });
 
-createCard(medias);
+createCard(firstFiftyTwoMedias);
 
 const gallery = document.querySelector(".gallery");
 
