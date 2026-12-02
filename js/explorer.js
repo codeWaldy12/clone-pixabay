@@ -2,7 +2,7 @@ import {
     getDatasPixabay,
     createCard,
     getStorage
-} from "./gallery.js";
+} from './gallery.js';
 
 const medias = await getDatasPixabay('../images.json');
 
