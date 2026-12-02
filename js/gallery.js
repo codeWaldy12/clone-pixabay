@@ -81,12 +81,16 @@ export function createCard(media) {
 
     likeBtn.innerHTML = likeSvg;
 
+    image.addEventListener("error", () => {
+      galleryImage.remove();
+    }, { once: true });
+
     image.src = data.url;
     image.width = data.width;
     image.height = data.height;
     image.loading = "lazy";
     image.decoding = "async";
-    image.alt = data.alt;
+    image.alt = data.alt || "";
 
     likeBtn.dataset.id = data.id;
     likeBtn.type = "button";
@@ -112,7 +116,7 @@ export function activateFavoriteButtons(
   gallery,
   medias,
   favorites,
-  onChange = () => {},
+  onChange = () => { },
 ) {
   if (!gallery) return;
 
