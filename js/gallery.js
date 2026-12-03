@@ -153,3 +153,20 @@ export function activateFavoriteButtons(
     onChange(media, btn);
   });
 }
+
+export function filterByCategory(button, mediaList, gallery) {
+  
+  button.forEach(btn => btn.addEventListener("click", (e) => {
+    
+    const btnTarget = e.currentTarget;
+
+    gallery.innerHTML = "";
+
+    if (btnTarget.textContent === "Tout") {
+      createCard(mediaList);
+    } else {
+      const mediaFiltered = mediaList.filter(item => item.categoryLabel === btnTarget.textContent);
+      createCard(mediaFiltered);
+    }
+  }));
+}
