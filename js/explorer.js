@@ -1,8 +1,11 @@
 import {
     getDatasPixabay,
     createCard,
-    getStorage
+    getStorage, 
+    filterByCategory
 } from './gallery.js';
+
+import { gallery, btn } from './main.js';
 
 const medias = await getDatasPixabay('../images.json');
 
@@ -15,3 +18,5 @@ medias.forEach((media) => {
 });
 
 createCard(medias);
+
+filterByCategory(btn, medias, gallery);
