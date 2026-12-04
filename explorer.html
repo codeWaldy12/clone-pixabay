@@ -91,14 +91,14 @@
         <section class="favoris">
             <div class="filter-fav m-90 flex-between">
                 <div class="filter-options">
-                    <button class="btn">Filtres</button>
                     <select name="favoris filtre" id="select-wrapper">
+                        <option value="tout">Tous les medias</option>
                         <option value="populaire">Pouplaires</option>
                         <option value="notes">Mieux notés</option>
                     </select>
                     
                 </div>
-                <button type="button" class="btn" id="btn-clean">Tout effacer</button>
+                <button type="button" class="btn" id="btn-clean" data-value="tout">Tout effacer</button>
             </div>
             <div class="gallery"></div>
         </section>

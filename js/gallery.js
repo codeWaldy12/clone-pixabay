@@ -160,8 +160,8 @@ export function filterByCategory(button, mediaList, gallery) {
     
     const btnTarget = e.currentTarget;
 
-    gallery.innerHTML = "";
-
+    gallery.innerHTML = ""; 
+    
     if (btnTarget.textContent === "Tout") {
       createCard(mediaList);
     } else {

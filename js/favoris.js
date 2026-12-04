@@ -6,7 +6,6 @@ import {
     activateFavoriteButtons
 } from "./gallery.js";
 
-
 // Initialisation du thème
 initTheme();
 
