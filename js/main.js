@@ -27,18 +27,22 @@ export const gallery = document.querySelector(".gallery");
 
 activateFavoriteButtons(gallery, medias, favorites);
 
-export const btn = document.querySelectorAll(".btn");
+export const btn = document.querySelectorAll(".btn:not(#btn-clean)");
 
-btn.forEach((button) => {
-    button.addEventListener("click", () => {
-        const lastBtnActif = document.querySelector("button.actif");
-
-        if (lastBtnActif) {
-            lastBtnActif.classList.remove("actif");
-        }
-
-        button.classList.add("actif");
+export function addActifClassOnBtn() {
+    btn.forEach((button) => {
+        button.addEventListener("click", () => {
+            const lastBtnActif = document.querySelector("button.actif");
+    
+            if (lastBtnActif) {
+                lastBtnActif.classList.remove("actif");
+            }
+    
+            button.classList.add("actif");
+        });
     });
-});
+};
+
+addActifClassOnBtn();
 
 filterByCategory(btn, medias, gallery);
