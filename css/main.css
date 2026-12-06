@@ -139,6 +139,7 @@ input {
     padding: var(--space-3) var(--space-6);
     border-radius: var(--radius-panel);
     box-shadow: var(--shadow-sm);
+    color: var(--clr-texte);
 }
 
 input:focus {
