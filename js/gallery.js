@@ -165,7 +165,7 @@ export function filterByCategory(buttons, mediaList, gallery) {
           (!category || item.category === category),
       );
 
-      gallery.innerHTML = "";
+      gallery.replaceChildren();
 
       if (list.length === 0) {
         gallery.innerHTML = '<p class="gallery-empty">Aucun média dans cette catégorie.</p>';
