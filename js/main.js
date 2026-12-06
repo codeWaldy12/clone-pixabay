@@ -4,14 +4,15 @@ import {
     getDatasPixabay,
     createCard,
     activateFavoriteButtons,
-    filterByCategory
+    filterByCategory,
+    addActifClassOnBtn
 } from "./gallery.js";
 
 initTheme();
 
 const medias = await getDatasPixabay('../images.json');
 
-const firstFiftyTwoMedias = medias.filter(item => item.id < 72);
+const firstFiftyTwoMedias = medias.slice(0, 52);
 
 const savedFavorites = getStorage("favorites");
 
@@ -23,26 +24,12 @@ medias.forEach((media) => {
 
 createCard(firstFiftyTwoMedias);
 
-export const gallery = document.querySelector(".gallery");
+const gallery = document.querySelector(".gallery");
 
 activateFavoriteButtons(gallery, medias, favorites);
 
-export const btn = document.querySelectorAll(".btn:not(#btn-clean)");
+const btn = document.querySelectorAll(".btn:not(#btn-clean)");
 
-export function addActifClassOnBtn() {
-    btn.forEach((button) => {
-        button.addEventListener("click", () => {
-            const lastBtnActif = document.querySelector("button.actif");
-    
-            if (lastBtnActif) {
-                lastBtnActif.classList.remove("actif");
-            }
-    
-            button.classList.add("actif");
-        });
-    });
-};
-
-addActifClassOnBtn();
+addActifClassOnBtn(btn);
 
 filterByCategory(btn, medias, gallery);

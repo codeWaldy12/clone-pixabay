@@ -3,8 +3,11 @@ import {
     createCard,
     getStorage,
     initTheme,
-    activateFavoriteButtons
+    activateFavoriteButtons,
+    addActifClassOnBtn,
+    filterByCategory
 } from "./gallery.js";
+
 
 // Initialisation du thème
 initTheme();
@@ -35,11 +38,14 @@ createCard(imagesFilter);
 // Récupération de la galerie
 const gallery = document.querySelector(".gallery");
 
+// Boutons de filtre
+const btn = document.querySelectorAll(".btn:not(#btn-clean)");
+
 // Compteur de favoris
 const countMedia = document.querySelector(".favoris-count");
 
 function updateCount() {
-    countMedia.textContent = `${imagesFilter.length} médias`;
+    countMedia.textContent = `${imagesFilter.length} média${imagesFilter.length > 1 ? "s" : ""}`;
 }
 
 updateCount();
@@ -71,3 +77,7 @@ activateFavoriteButtons(
 
     }
 );
+
+addActifClassOnBtn(btn);
+
+filterByCategory(btn, imagesFilter, gallery);

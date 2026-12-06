@@ -154,19 +154,34 @@ export function activateFavoriteButtons(
   });
 }
 
-export function filterByCategory(button, mediaList, gallery) {
-  
-  button.forEach(btn => btn.addEventListener("click", (e) => {
-    
-    const btnTarget = e.currentTarget;
+export function filterByCategory(buttons, mediaList, gallery) {
+  buttons.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const { type, category } = btn.dataset;
 
-    gallery.innerHTML = ""; 
-    
-    if (btnTarget.textContent === "Tout") {
-      createCard(mediaList);
-    } else {
-      const mediaFiltered = mediaList.filter(item => item.categoryLabel === btnTarget.textContent);
-      createCard(mediaFiltered);
-    }
-  }));
+      const list = mediaList.filter(
+        (item) =>
+          (!type || item.type === type) &&
+          (!category || item.category === category),
+      );
+
+      gallery.innerHTML = "";
+
+      if (list.length === 0) {
+        gallery.innerHTML = '<p class="gallery-empty">Aucun média dans cette catégorie.</p>';
+        return;
+      }
+
+      createCard(list);
+    }),
+  );
+}
+
+export function addActifClassOnBtn(buttons) {
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      buttons.forEach((b) => b.classList.remove("actif"));
+      button.classList.add("actif");
+    });
+  });
 }
