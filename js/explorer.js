@@ -2,8 +2,13 @@ import {
     getDatasPixabay,
     createCard,
     getStorage,
-    filterByCategory
+    filterByCategory,
+    initTheme,
+    activateFavoriteButtons,
+    addActifClassOnBtn,
 } from './gallery.js';
+
+initTheme();
 
 const gallery = document.querySelector(".gallery");
 const btn = document.querySelectorAll(".btn:not(#btn-clean)");
@@ -21,6 +26,10 @@ medias.forEach((media) => {
 createCard(medias);
 
 filterByCategory(btn, medias, gallery);
+
+activateFavoriteButtons(gallery, medias, favorites);
+
+addActifClassOnBtn(btn);
 
 const selectWrapper = document.querySelector("#select-wrapper");
 
