@@ -82,10 +82,10 @@
                 <h2 id="search-title" class="m-90">Montagne</h2>
             </div>
             <div class="container-btn m-90 flex-center-y m-90">
-                <button type="button" class="btn actif">Tout</button>
-                <button type="button" class="btn">Photos</button>
-                <button type="button" class="btn">Illustration</button>
-                <button type="button" class="btn">Vidéos</button>
+                <button type="button" class="btn actif" id="all">Tout</button>
+                <button type="button" class="btn" data-type="image">Image</button>
+                <button type="button" class="btn" data-category="illustration">Illustration</button>
+                <button type="button" class="btn" data-type="video">Vidéos</button>
             </div>
         </section>
         <section class="favoris">
@@ -96,7 +96,6 @@
                         <option value="populaire">Pouplaires</option>
                         <option value="notes">Mieux notés</option>
                     </select>
-                    
                 </div>
                 <button type="button" class="btn" id="btn-clean" data-value="tout">Tout effacer</button>
             </div>
