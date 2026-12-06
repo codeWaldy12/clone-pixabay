@@ -12,7 +12,6 @@ header.flex-around {
     grid-area: brand;
     justify-content: start;
     gap: var(--space-2);
-
 }
 
 .toggle-switch {
