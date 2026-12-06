@@ -45,7 +45,8 @@ const btn = document.querySelectorAll(".btn:not(#btn-clean)");
 const countMedia = document.querySelector(".favoris-count");
 
 function updateCount() {
-    countMedia.textContent = `${imagesFilter.length} média${imagesFilter.length > 1 ? "s" : ""}`;
+    const n = gallery.children.length;
+    countMedia.textContent = `${n} média${n > 1 ? "s" : ""}`;
 }
 
 updateCount();
@@ -81,3 +82,14 @@ activateFavoriteButtons(
 addActifClassOnBtn(btn);
 
 filterByCategory(btn, imagesFilter, gallery);
+
+const btnClean = document.querySelector("#btn-clean");
+
+btnClean.addEventListener("click", () => {
+    if (!gallery.hasChildNodes()) return; 
+
+    gallery.replaceChildren();
+    favorites.clear();
+    localStorage.removeItem("favorites");
+    updateCount();
+});
