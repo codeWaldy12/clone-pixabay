@@ -86,10 +86,20 @@ filterByCategory(btn, imagesFilter, gallery);
 const btnClean = document.querySelector("#btn-clean");
 
 btnClean.addEventListener("click", () => {
-    if (!gallery.hasChildNodes()) return; 
+    if (!gallery.hasChildNodes()) return;
 
     gallery.replaceChildren();
     favorites.clear();
     localStorage.removeItem("favorites");
     updateCount();
+});
+
+const selectWrapper = document.querySelector("#select-wrapper");
+
+const sortImages = (order) =>
+    order === "recent" ? [...imagesFilter] : [...imagesFilter].reverse();
+
+selectWrapper.addEventListener("change", (e) => {
+    gallery.replaceChildren();
+    createCard(sortImages(e.target.value));
 });

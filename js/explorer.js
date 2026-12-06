@@ -35,8 +35,8 @@ const selectWrapper = document.querySelector("#select-wrapper");
 
 function selectOptionFilter() {
     selectWrapper.addEventListener("change", (e) => {
-        gallery.innerHTML = "";
-        const optionSelected = e.currentTarget.value;
+        gallery.replaceChildren();
+        const optionSelected = e.target.value;
 
         if (optionSelected === "populaire") {
             const filterByLikes = medias.filter(item => item.likes > 1000);
