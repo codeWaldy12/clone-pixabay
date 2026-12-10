@@ -46,7 +46,7 @@ export function initTheme() {
   };
 
   const saved = getStorage("theme");
-  const hasChoice = THEMES.includes(saved); 
+  const hasChoice = THEMES.includes(saved);
 
   apply(hasChoice ? saved : systemDark.matches ? "dark" : "light");
 
@@ -85,7 +85,6 @@ function toTagList(tags) {
 
 export function searchMedias(medias, rawQuery) {
   const words = normalize(rawQuery).split(" ").filter(Boolean);
-  if (words.length === 0) return medias;
 
   return medias.filter((media) => {
     const tags = toTagList(media.tags).map(normalize);
@@ -102,7 +101,7 @@ async function readMedias(url) {
     const cached = sessionStorage.getItem(cacheKey);
     if (cached) return JSON.parse(cached);
   } catch {
-// cache illisible ou indisponible, on retélécharge
+    // cache illisible ou indisponible, on retélécharge
   }
 
   const res = await fetch(url);
@@ -114,7 +113,7 @@ async function readMedias(url) {
   try {
     sessionStorage.setItem(cacheKey, JSON.stringify(data));
   } catch {
-  // cache plein 
+    // cache plein 
   }
 
   return data;
