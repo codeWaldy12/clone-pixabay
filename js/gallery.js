@@ -1,115 +1,226 @@
-// sauvegarde des données dans le localStorage
+const DEFAULT_PAGE_SIZE = 24;
+const FAVORITES_KEY = "favorites";
+const THEMES = ["light", "dark"];
+
+// À incrémenter si la structure de images.json change : invalide le cache.
+const CACHE_VERSION = "v1";
+
 export function saveStorage(key, value) {
-  localStorage.setItem(key, value);
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-// récupération des données dans le localStorage
 export function getStorage(key) {
-  return localStorage.getItem(key);
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function getFavorites() {
+  try {
+    const parsed = JSON.parse(getStorage(FAVORITES_KEY) || "[]");
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function saveFavorites(favorites) {
+  saveStorage(FAVORITES_KEY, JSON.stringify([...favorites]));
 }
 
 export function initTheme() {
-  const checkThemeInput = document.querySelector(".checkbox");
-  const elementHtml = document.documentElement;
+  const root = document.documentElement;
+  const toggle = document.querySelector(".checkbox");
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
-  function themePreference() {
-    const preference = window.matchMedia("(prefers-color-scheme: dark)");
+  const apply = (theme) => {
+    root.dataset.theme = theme;
+    if (toggle) toggle.checked = theme === "dark";
+  };
 
-    elementHtml.dataset.theme = preference.matches ? "dark" : "light";
+  const saved = getStorage("theme");
+  const hasChoice = THEMES.includes(saved); 
+
+  apply(hasChoice ? saved : systemDark.matches ? "dark" : "light");
+
+  systemDark.addEventListener("change", (e) => {
+    if (!THEMES.includes(getStorage("theme"))) {
+      apply(e.matches ? "dark" : "light");
+    }
+  });
+
+  toggle?.addEventListener("change", () => {
+    const theme = toggle.checked ? "dark" : "light";
+    apply(theme);
+    saveStorage("theme", theme);
+  });
+}
+
+export const normalize = (text) =>
+  String(text ?? "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/œ/gi, (m) => (m === "Œ" ? "OE" : "oe"))
+    .replace(/æ/gi, (m) => (m === "Æ" ? "AE" : "ae"))
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+
+function toTagList(tags) {
+  const list = Array.isArray(tags)
+    ? tags
+    : typeof tags === "string"
+      ? tags.split(",")
+      : [];
+
+  return list.map((tag) => String(tag).trim()).filter(Boolean);
+}
+
+export function searchMedias(medias, rawQuery) {
+  const words = normalize(rawQuery).split(" ").filter(Boolean);
+  if (words.length === 0) return medias;
+
+  return medias.filter((media) => {
+    const tags = toTagList(media.tags).map(normalize);
+    return words.every((word) => tags.some((tag) => tag.includes(word)));
+  });
+}
+
+const requests = new Map();
+
+async function readMedias(url) {
+  const cacheKey = `medias-cache-${CACHE_VERSION}-${url}`;
+
+  try {
+    const cached = sessionStorage.getItem(cacheKey);
+    if (cached) return JSON.parse(cached);
+  } catch {
+// cache illisible ou indisponible, on retélécharge
   }
 
-  const savedTheme = getStorage("theme");
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Chargement impossible (HTTP ${res.status})`);
 
-  if (savedTheme !== null) {
-    elementHtml.dataset.theme = savedTheme;
-  } else {
-    themePreference();
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error("Format de données invalide");
+
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify(data));
+  } catch {
+  // cache plein 
   }
 
-  if (checkThemeInput) {
-    checkThemeInput.checked = elementHtml.dataset.theme === "dark";
+  return data;
+}
 
-    checkThemeInput.addEventListener("change", () => {
-      elementHtml.dataset.theme = checkThemeInput.checked ? "dark" : "light";
+export function fetchMedias(url) {
+  const key = String(url);
 
-      saveStorage("theme", elementHtml.dataset.theme);
+  if (!requests.has(key)) {
+    const request = readMedias(key).catch((error) => {
+      requests.delete(key);
+      throw error;
     });
-  }
-}
-
-export async function getDatasPixabay(url) {
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error(`Erreur HTTP ! : ${response.status}`);
+    requests.set(key, request);
   }
 
-  return await response.json();
+  return requests.get(key);
 }
 
-export function createCard(media) {
+export async function loadMedias(url) {
+  const medias = await fetchMedias(url);
+  const favorites = getFavorites();
+
+  medias.forEach((media) => {
+    media.isFavorite = favorites.has(media.id);
+  });
+
+  return { medias, favorites };
+}
+
+const heartTemplate = document.createElement("template");
+
+heartTemplate.innerHTML = `
+  <svg aria-hidden="true" focusable="false"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    class="icone-coeur">
+    <path fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      d="M4.318 6.318a4.5 4.5 0 0 0 0 6.364L12 20.364l7.682-7.682a4.5 4.5 0 0 0-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 0 0-6.364 0"/>
+  </svg>`;
+
+function setFavoriteState(button, isFavorite) {
+  button.classList.toggle("fill", isFavorite);
+  button.setAttribute("aria-pressed", String(isFavorite));
+}
+
+function buildCard(data) {
+  const card = document.createElement("div");
+  card.className = "gallery-image";
+
+  const image = document.createElement("img");
+  image.addEventListener("error", () => card.remove(), { once: true });
+
+  const width = Number(data.width);
+  const height = Number(data.height);
+  if (width > 0 && height > 0) {
+    image.width = width;
+    image.height = height;
+  }
+
+  image.loading = "lazy";
+  image.decoding = "async";
+  image.alt = data.alt || toTagList(data.tags).join(", ").trim();
+  image.src = data.url;
+
+  const likeBtn = document.createElement("button");
+  likeBtn.type = "button";
+  likeBtn.className = "btn-icone";
+  likeBtn.dataset.id = data.id;
+  likeBtn.setAttribute("aria-label", data.alt ? `Favori : ${data.alt}` : "Favori");
+  likeBtn.append(heartTemplate.content.cloneNode(true));
+  setFavoriteState(likeBtn, Boolean(data.isFavorite));
+
+  const iconBar = document.createElement("div");
+  iconBar.className = "icone-container flex-between";
+  iconBar.append(likeBtn);
+
+  card.append(image, iconBar);
+  return card;
+}
+
+export function createCard(media, append = false) {
   const gallery = document.querySelector(".gallery");
-
   if (!gallery) return;
 
-  media.forEach((data) => {
-    const galleryImage = document.createElement("div");
-    const image = document.createElement("img");
-    const iconeContainer = document.createElement("div");
-    const likeBtn = document.createElement("button");
+  const fragment = document.createDocumentFragment();
+  media.forEach((data) => fragment.append(buildCard(data)));
 
-    const likeSvg = `
-      <svg aria-hidden="true"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        class="icone-coeur">
+  if (append) gallery.append(fragment);
+  else gallery.replaceChildren(fragment);
+}
 
-        <path fill="none"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M4.318 6.318a4.5 4.5 0 0 0 0 6.364L12 20.364l7.682-7.682a4.5 4.5 0 0 0-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 0 0-6.364 0"/>
-      </svg>
-    `;
+export function showGalleryMessage(text, { error = false } = {}) {
+  const gallery = document.querySelector(".gallery");
+  if (!gallery) return;
 
-    galleryImage.classList.add("gallery-image");
+  const message = document.createElement("p");
+  message.className = error ? "gallery-error" : "gallery-empty";
+  message.setAttribute("role", error ? "alert" : "status");
+  message.textContent = text;
 
-    iconeContainer.classList.add("icone-container", "flex-between");
-
-    likeBtn.classList.add("btn-icone");
-
-    likeBtn.innerHTML = likeSvg;
-
-    image.addEventListener("error", () => {
-      galleryImage.remove();
-    }, { once: true });
-
-    image.src = data.url;
-    image.width = data.width;
-    image.height = data.height;
-    image.loading = "lazy";
-    image.decoding = "async";
-    image.alt = data.alt || "";
-
-    likeBtn.dataset.id = data.id;
-    likeBtn.type = "button";
-
-    likeBtn.classList.toggle("fill", Boolean(data.isFavorite));
-
-    likeBtn.setAttribute("aria-pressed", Boolean(data.isFavorite));
-
-    likeBtn.setAttribute(
-      "aria-label",
-      data.isFavorite ? "Retirer des favoris" : "Ajouter aux favoris",
-    );
-
-    iconeContainer.append(likeBtn);
-
-    galleryImage.append(image, iconeContainer);
-
-    gallery.append(galleryImage);
-  });
+  gallery.replaceChildren(message);
 }
 
 export function activateFavoriteButtons(
@@ -120,68 +231,139 @@ export function activateFavoriteButtons(
 ) {
   if (!gallery) return;
 
+  const byId = new Map(medias.map((media) => [String(media.id), media]));
+
   gallery.addEventListener("click", (e) => {
     const btn = e.target.closest(".btn-icone");
-
     if (!btn) return;
 
-    const id = Number(btn.dataset.id);
-
-    const media = medias.find((media) => media.id === id);
-
+    const media = byId.get(btn.dataset.id);
     if (!media) return;
 
     media.isFavorite = !media.isFavorite;
 
-    if (media.isFavorite) {
-      favorites.add(media.id);
-    } else {
-      favorites.delete(media.id);
-    }
+    if (media.isFavorite) favorites.add(media.id);
+    else favorites.delete(media.id);
 
-    btn.classList.toggle("fill", media.isFavorite);
-
-    btn.setAttribute("aria-pressed", media.isFavorite);
-
-    btn.setAttribute(
-      "aria-label",
-      media.isFavorite ? "Retirer des favoris" : "Ajouter aux favoris",
-    );
-
-    saveStorage("favorites", JSON.stringify([...favorites]));
+    setFavoriteState(btn, media.isFavorite);
+    saveFavorites(favorites);
 
     onChange(media, btn);
   });
 }
 
-export function filterByCategory(buttons, mediaList, gallery) {
-  buttons.forEach((btn) =>
-    btn.addEventListener("click", () => {
-      const { type, category } = btn.dataset;
+let currentObserver = null;
+let currentSentinel = null;
 
-      const list = mediaList.filter(
-        (item) =>
-          (!type || item.type === type) &&
-          (!category || item.category === category),
-      );
+export function renderPaginated(
+  list,
+  { pageSize = DEFAULT_PAGE_SIZE, emptyMessage = "Aucun média trouvé." } = {},
+) {
+  const gallery = document.querySelector(".gallery");
+  if (!gallery) return;
 
-      gallery.replaceChildren();
+  currentObserver?.disconnect();
+  currentSentinel?.remove();
+  currentObserver = null;
+  currentSentinel = null;
 
-      if (list.length === 0) {
-        gallery.innerHTML = '<p class="gallery-empty">Aucun média dans cette catégorie.</p>';
-        return;
-      }
+  if (list.length === 0) {
+    showGalleryMessage(emptyMessage);
+    return;
+  }
 
-      createCard(list);
-    }),
+  let index = 0;
+
+  const sentinel = document.createElement("div");
+  sentinel.setAttribute("aria-hidden", "true");
+  sentinel.style.height = "1px";
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) loadNext();
+    },
+    { rootMargin: "400px" },
   );
+
+  function loadNext() {
+    createCard(list.slice(index, index + pageSize), index > 0);
+    index += pageSize;
+
+    if (index >= list.length) {
+      observer.disconnect();
+      sentinel.remove();
+      return;
+    }
+
+    gallery.after(sentinel);
+    observer.unobserve(sentinel);
+    observer.observe(sentinel);
+  }
+
+  currentObserver = observer;
+  currentSentinel = sentinel;
+  loadNext();
 }
 
-export function addActifClassOnBtn(buttons) {
-  buttons.forEach((button) => {
-    button.addEventListener("click", () => {
-      buttons.forEach((b) => b.classList.remove("actif"));
-      button.classList.add("actif");
+function resolveSelect(element) {
+  if (!element) return null;
+  return element.matches("select") ? element : element.querySelector("select");
+}
+
+export function setupControls({
+  buttons,
+  select,
+  getItems,
+  transform = (list) => list,
+  emptyMessage,
+}) {
+  const buttonList = [...buttons];
+  const selectEl = resolveSelect(select);
+
+  const defaultButton =
+    buttonList.find((b) => !b.dataset.type && !b.dataset.category) ??
+    buttonList[0];
+  let activeButton = defaultButton;
+
+  const matchesCategory = (item) => {
+    const { type, category } = activeButton?.dataset ?? {};
+    return (!type || item.type === type) && (!category || item.category === category);
+  };
+
+  function refresh() {
+    const filtered = getItems().filter(matchesCategory);
+    renderPaginated(transform(filtered, selectEl?.value), { emptyMessage });
+  }
+
+  function setActive(button) {
+    activeButton = button;
+    buttonList.forEach((b) => {
+      const isActive = b === button;
+      b.classList.toggle("actif", isActive);
+      b.setAttribute("aria-pressed", String(isActive));
     });
-  });
+  }
+
+  function reset(selectValue) {
+    if (selectEl) {
+      const exists = [...selectEl.options].some((o) => o.value === selectValue);
+      const value = exists ? selectValue : selectEl.options[0]?.value;
+      if (value !== undefined) selectEl.value = value;
+    }
+    setActive(defaultButton);
+    refresh();
+  }
+
+  buttonList.forEach((button) =>
+    button.addEventListener("click", () => {
+      setActive(button);
+      refresh();
+    }),
+  );
+  selectEl?.addEventListener("change", refresh);
+
+  setActive(defaultButton);
+  refresh();
+
+  return { refresh, reset };
 }
