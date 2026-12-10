@@ -133,6 +133,10 @@
   color: var(--clr-texte);
 }
 
+.tendance-btn {
+  cursor: default;
+}
+
 .btn-search {
   background-color: var(--clr-accent);
   grid-column: 1 / -1;
