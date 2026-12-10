@@ -9,6 +9,10 @@ import {
     activateDownloadButtons
 } from "./gallery.js";
 
+import { initViewer } from "./viewer.js"; 
+
+initViewer();
+
 const DATA_URL = "images.json";
 const MIN_LIKES = 1000;
 const MIN_RATING = 3.5;

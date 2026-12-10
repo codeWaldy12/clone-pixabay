@@ -7,6 +7,10 @@ import {
     activateDownloadButtons,
 } from "./gallery.js";
 
+import { initViewer } from "./viewer.js"; 
+
+initViewer();
+
 const DATA_URL = "images.json";
 
 const PREVIEW_COUNT = 52;
