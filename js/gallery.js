@@ -257,6 +257,7 @@ let currentSentinel = null;
 export function renderPaginated(
   list,
   { pageSize = DEFAULT_PAGE_SIZE, emptyMessage = "Aucun média trouvé." } = {},
+  error = false
 ) {
   const gallery = document.querySelector(".gallery");
   if (!gallery) return;
@@ -267,7 +268,7 @@ export function renderPaginated(
   currentSentinel = null;
 
   if (list.length === 0) {
-    showGalleryMessage(emptyMessage);
+    showGalleryMessage(emptyMessage, { error });
     return;
   }
 
