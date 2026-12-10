@@ -1,35 +1,32 @@
 import {
     initTheme,
-    getStorage,
-    getDatasPixabay,
-    createCard,
+    loadMedias,
     activateFavoriteButtons,
-    filterByCategory,
-    addActifClassOnBtn
+    setupControls,
+    showGalleryMessage,
 } from "./gallery.js";
 
-initTheme();
+const DATA_URL = "../images.json";
 
-const medias = await getDatasPixabay('../images.json');
+const PREVIEW_COUNT = 52;
 
-const firstFiftyTwoMedias = medias.slice(0, 52);
+async function init() {
+    initTheme();
 
-const savedFavorites = getStorage("favorites");
+    try {
+        const { medias, favorites } = await loadMedias(DATA_URL);
 
-const favorites = new Set(JSON.parse(savedFavorites || "[]"));
+        activateFavoriteButtons(document.querySelector(".gallery"), medias, favorites);
 
-medias.forEach((media) => {
-    media.isFavorite = favorites.has(media.id);
-});
+        setupControls({
+            buttons: document.querySelectorAll(".btn:not(#btn-clean)"),
+            getItems: () => medias,
+            transform: (list) => list.slice(0, PREVIEW_COUNT),
+        });
+    } catch (error) {
+        console.error(error);
+        showGalleryMessage("Impossible de charger les médias. Réessayez plus tard.", { error: true });
+    }
+}
 
-createCard(firstFiftyTwoMedias);
-
-const gallery = document.querySelector(".gallery");
-
-activateFavoriteButtons(gallery, medias, favorites);
-
-const btn = document.querySelectorAll(".btn:not(#btn-clean)");
-
-addActifClassOnBtn(btn);
-
-filterByCategory(btn, medias, gallery);
+init();
