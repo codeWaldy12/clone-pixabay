@@ -5,7 +5,8 @@ import {
     activateFavoriteButtons,
     setupControls,
     showGalleryMessage,
-    normalize
+    normalize, 
+    activateDownloadButtons
 } from "./gallery.js";
 
 const DATA_URL = "images.json";
@@ -95,6 +96,7 @@ async function init() {
         applySearch(initialQuery);
 
         activateFavoriteButtons(gallery, medias, favorites);
+        activateDownloadButtons(gallery, medias);
 
         btnClean?.addEventListener("click", () => {
             controls.reset(btnClean.dataset.value);

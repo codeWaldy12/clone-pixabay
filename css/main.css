@@ -181,7 +181,8 @@ input:focus {
     transition: filter var(--transition-fast);
 }
 
-.gallery-image:focus-within .btn-icone {
+.gallery-image:focus-within .btn-icone,
+.gallery-image:focus-within .btn-download {
     opacity: 1;
 }
 
@@ -216,13 +217,13 @@ input:focus {
     width: 100%;
 }
 
-.btn-icone svg {
+.btn-icone svg, .btn-download svg {
     width: var(--text-body);
     height: var(--text-body);
     pointer-events: none;
 }
 
-.btn-icone path {
+.btn-icone path, .btn-download path {
     pointer-events: none;
 }
 
@@ -259,12 +260,14 @@ fait apparaitre les boutons like et si l'appareil possede un pointeur pour survo
 les elements  */
 @media (hover: hover) {
 
-    .btn-icone {
+    .btn-icone, .btn-download {
         opacity: 0;
     }
 
     .gallery-image:focus-within .btn-icone,
-    .gallery-image:hover .btn-icone {
+    .gallery-image:hover .btn-icone,
+    .gallery-image:focus-within .btn-download,
+    .gallery-image:hover .btn-download {
         opacity: 1;
     }
 
@@ -429,7 +432,7 @@ les elements  */
         padding: var(--space-9);
     }
 
-    .btn-icone svg {
+    .btn-icone svg, .btn-download svg {
         width: var(--text-h2);
         height: var(--text-h2);
     }
