@@ -7,7 +7,7 @@ import {
     showGalleryMessage,
 } from "./gallery.js";
 
-const DATA_URL = "../images.json";
+const DATA_URL = "images.json";
 
 const sortMedias = (list, order) =>
     order === "recent" ? list : [...list].reverse();

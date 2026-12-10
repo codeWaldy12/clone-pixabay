@@ -6,7 +6,7 @@ import {
     showGalleryMessage,
 } from "./gallery.js";
 
-const DATA_URL = "../images.json";
+const DATA_URL = "images.json";
 
 const PREVIEW_COUNT = 52;
 
