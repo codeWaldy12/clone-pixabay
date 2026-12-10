@@ -4,6 +4,7 @@ import {
     activateFavoriteButtons,
     setupControls,
     showGalleryMessage,
+    activateDownloadButtons,
 } from "./gallery.js";
 
 const DATA_URL = "images.json";
@@ -17,6 +18,7 @@ async function init() {
         const { medias, favorites } = await loadMedias(DATA_URL);
 
         activateFavoriteButtons(document.querySelector(".gallery"), medias, favorites);
+        activateDownloadButtons(document.querySelector(".gallery"), medias);
 
         setupControls({
             buttons: document.querySelectorAll(".btn:not(#btn-clean)"),

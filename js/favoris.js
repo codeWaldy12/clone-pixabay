@@ -5,6 +5,7 @@ import {
     activateFavoriteButtons,
     setupControls,
     showGalleryMessage,
+    activateDownloadButtons
 } from "./gallery.js";
 
 const DATA_URL = "images.json";
@@ -40,6 +41,7 @@ async function init() {
 
         updateCount();
 
+        activateDownloadButtons(gallery, favoriteMedias);
         activateFavoriteButtons(gallery, medias, favorites, (media, btn) => {
             if (media.isFavorite) return;
 

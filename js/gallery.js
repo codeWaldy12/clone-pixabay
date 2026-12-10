@@ -159,6 +159,12 @@ heartTemplate.innerHTML = `
       d="M4.318 6.318a4.5 4.5 0 0 0 0 6.364L12 20.364l7.682-7.682a4.5 4.5 0 0 0-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 0 0-6.364 0"/>
   </svg>`;
 
+const downloadTemplate = document.createElement("template");
+downloadTemplate.innerHTML = `
+  <svg aria-hidden=true aria-focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path fill="currentColor" d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/>
+  </svg>`;
+
 function setFavoriteState(button, isFavorite) {
   button.classList.toggle("fill", isFavorite);
   button.setAttribute("aria-pressed", String(isFavorite));
@@ -191,9 +197,16 @@ function buildCard(data) {
   likeBtn.append(heartTemplate.content.cloneNode(true));
   setFavoriteState(likeBtn, Boolean(data.isFavorite));
 
+  const downloadBtn = document.createElement("button");
+  downloadBtn.type = "button";
+  downloadBtn.className = "btn-download";
+  downloadBtn.dataset.id = data.id;
+  downloadBtn.setAttribute("aria-label", data.alt ? `Télécharger : ${data.alt}` : "Télécharger");
+  downloadBtn.append(downloadTemplate.content.cloneNode(true));
+
   const iconBar = document.createElement("div");
   iconBar.className = "icone-container flex-between";
-  iconBar.append(likeBtn);
+  iconBar.append(likeBtn, downloadBtn);
 
   card.append(image, iconBar);
   return card;
@@ -251,119 +264,162 @@ export function activateFavoriteButtons(
   });
 }
 
+async function downloadMedia(media) {
+  const response = await fetch(media.url);
+  if (!response.ok) {
+    throw new Error(`Réponse inattendue : ${response.status}`);
+  }
+
+  const blob = await response.blob();
+  const blobUrl = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = blobUrl;
+  link.download = `image-visuora-${media.id}.jpg`;
+  link.style.display = "none";
+  document.body.append(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+}
+
+export function activateDownloadButtons(gallery, medias) {
+  if (!gallery) return;
+  const byId = new Map(medias.map((media) => [String(media.id), media]));
+
+  gallery.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".btn-download");
+    if (!btn || btn.disabled) return;
+
+    const media = byId.get(btn.dataset.id);
+    if (!media?.url) return;
+
+    btn.disabled = true;
+    try {
+      await downloadMedia(media);
+    } catch (error) {
+      console.error("Échec du téléchargement :", error);
+      alert("Le téléchargement a échoué. Vérifie ta connexion et réessaie.");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
 let currentObserver = null;
 let currentSentinel = null;
 
-export function renderPaginated(
-  list,
-  { pageSize = DEFAULT_PAGE_SIZE, emptyMessage = "Aucun média trouvé." } = {},
-  error = false
-) {
-  const gallery = document.querySelector(".gallery");
-  if (!gallery) return;
+  export function renderPaginated(
+    list,
+    { pageSize = DEFAULT_PAGE_SIZE, emptyMessage = "Aucun média trouvé." } = {},
+    error = false
+  ) {
+    const gallery = document.querySelector(".gallery");
+    if (!gallery) return;
 
-  currentObserver?.disconnect();
-  currentSentinel?.remove();
-  currentObserver = null;
-  currentSentinel = null;
+    currentObserver?.disconnect();
+    currentSentinel?.remove();
+    currentObserver = null;
+    currentSentinel = null;
 
-  if (list.length === 0) {
-    showGalleryMessage(emptyMessage, { error });
-    return;
-  }
-
-  let index = 0;
-
-  const sentinel = document.createElement("div");
-  sentinel.setAttribute("aria-hidden", "true");
-  sentinel.style.height = "1px";
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) loadNext();
-    },
-    { rootMargin: "400px" },
-  );
-
-  function loadNext() {
-    createCard(list.slice(index, index + pageSize), index > 0);
-    index += pageSize;
-
-    if (index >= list.length) {
-      observer.disconnect();
-      sentinel.remove();
+    if (list.length === 0) {
+      showGalleryMessage(emptyMessage, { error });
       return;
     }
 
-    gallery.after(sentinel);
-    observer.unobserve(sentinel);
-    observer.observe(sentinel);
-  }
+    let index = 0;
 
-  currentObserver = observer;
-  currentSentinel = sentinel;
-  loadNext();
-}
+    const sentinel = document.createElement("div");
+    sentinel.setAttribute("aria-hidden", "true");
+    sentinel.style.height = "1px";
 
-function resolveSelect(element) {
-  if (!element) return null;
-  return element.matches("select") ? element : element.querySelector("select");
-}
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) loadNext();
+      },
+      { rootMargin: "400px" },
+    );
 
-export function setupControls({
-  buttons,
-  select,
-  getItems,
-  transform = (list) => list,
-  emptyMessage,
-}) {
-  const buttonList = [...buttons];
-  const selectEl = resolveSelect(select);
+    function loadNext() {
+      createCard(list.slice(index, index + pageSize), index > 0);
+      index += pageSize;
 
-  const defaultButton =
-    buttonList.find((b) => !b.dataset.type && !b.dataset.category) ??
-    buttonList[0];
-  let activeButton = defaultButton;
+      if (index >= list.length) {
+        observer.disconnect();
+        sentinel.remove();
+        return;
+      }
 
-  const matchesCategory = (item) => {
-    const { type, category } = activeButton?.dataset ?? {};
-    return (!type || item.type === type) && (!category || item.category === category);
-  };
-
-  function refresh() {
-    const filtered = getItems().filter(matchesCategory);
-    renderPaginated(transform(filtered, selectEl?.value), { emptyMessage });
-  }
-
-  function setActive(button) {
-    activeButton = button;
-    buttonList.forEach((b) => {
-      const isActive = b === button;
-      b.classList.toggle("actif", isActive);
-      b.setAttribute("aria-pressed", String(isActive));
-    });
-  }
-
-  function reset(selectValue) {
-    if (selectEl) {
-      const exists = [...selectEl.options].some((o) => o.value === selectValue);
-      const value = exists ? selectValue : selectEl.options[0]?.value;
-      if (value !== undefined) selectEl.value = value;
+      gallery.after(sentinel);
+      observer.unobserve(sentinel);
+      observer.observe(sentinel);
     }
+
+    currentObserver = observer;
+    currentSentinel = sentinel;
+    loadNext();
+  }
+
+  function resolveSelect(element) {
+    if (!element) return null;
+    return element.matches("select") ? element : element.querySelector("select");
+  }
+
+  export function setupControls({
+    buttons,
+    select,
+    getItems,
+    transform = (list) => list,
+    emptyMessage,
+  }) {
+    const buttonList = [...buttons];
+    const selectEl = resolveSelect(select);
+
+    const defaultButton =
+      buttonList.find((b) => !b.dataset.type && !b.dataset.category) ??
+      buttonList[0];
+    let activeButton = defaultButton;
+
+    const matchesCategory = (item) => {
+      const { type, category } = activeButton?.dataset ?? {};
+      return (!type || item.type === type) && (!category || item.category === category);
+    };
+
+    function refresh() {
+      const filtered = getItems().filter(matchesCategory);
+      renderPaginated(transform(filtered, selectEl?.value), { emptyMessage });
+    }
+
+    function setActive(button) {
+      activeButton = button;
+      buttonList.forEach((b) => {
+        const isActive = b === button;
+        b.classList.toggle("actif", isActive);
+        b.setAttribute("aria-pressed", String(isActive));
+      });
+    }
+
+    function reset(selectValue) {
+      if (selectEl) {
+        const exists = [...selectEl.options].some((o) => o.value === selectValue);
+        const value = exists ? selectValue : selectEl.options[0]?.value;
+        if (value !== undefined) selectEl.value = value;
+      }
+      setActive(defaultButton);
+      refresh();
+    }
+
+    buttonList.forEach((button) =>
+      button.addEventListener("click", () => {
+        setActive(button);
+        refresh();
+      }),
+    );
+    selectEl?.addEventListener("change", refresh);
+
     setActive(defaultButton);
     refresh();
+
+    return { refresh, reset };
   }
-
-  buttonList.forEach((button) =>
-    button.addEventListener("click", () => {
-      setActive(button);
-      refresh();
-    }),
-  );
-  selectEl?.addEventListener("change", refresh);
-
-  setActive(defaultButton);
-  refresh();
-
-  return { refresh, reset };
-}
