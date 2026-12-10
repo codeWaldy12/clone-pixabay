@@ -8,7 +8,7 @@ import {
     normalize
 } from "./gallery.js";
 
-const DATA_URL = "../images.json";
+const DATA_URL = "images.json";
 const MIN_LIKES = 1000;
 const MIN_RATING = 3.5;
 
