@@ -190,7 +190,7 @@ input:focus {
     aspect-ratio: auto;
 }
 
-.gallery-empty {
+.gallery-empty, .gallery-error {
     column-span: all;
     text-align: center;
     padding: var(--space-7);
@@ -424,7 +424,7 @@ les elements  */
         column-count: 4;
     }
 
-    .gallery-empty {
+    .gallery-empty, .gallery-error {
         width: 30%;
         padding: var(--space-9);
     }
