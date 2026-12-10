@@ -1,105 +1,75 @@
 import {
-    getDatasPixabay,
-    createCard,
-    getStorage,
     initTheme,
+    loadMedias,
+    saveFavorites,
     activateFavoriteButtons,
-    addActifClassOnBtn,
-    filterByCategory
+    setupControls,
+    showGalleryMessage,
 } from "./gallery.js";
 
+const DATA_URL = "../images.json";
 
-// Initialisation du thème
-initTheme();
+const sortMedias = (list, order) =>
+    order === "recent" ? list : [...list].reverse();
 
-// Récupération de tous les médias
-const images = await getDatasPixabay("../images.json");
+async function init() {
+    initTheme();
 
-// Récupération des identifiants favoris
-const savedFavorites = getStorage("favorites");
+    const gallery = document.querySelector(".gallery");
+    const countMedia = document.querySelector(".favoris-count");
+    const btnClean = document.querySelector("#btn-clean");
 
-const favorites = new Set(
-    JSON.parse(savedFavorites || "[]")
-);
+    try {
+        const { medias, favorites } = await loadMedias(DATA_URL);
 
-// Filtrage des médias
-const imagesFilter = images.filter((image) => {
-    return favorites.has(image.id);
-});
+        const favoriteMedias = medias.filter((media) => favorites.has(media.id));
 
-// Initialisation de l'état des favoris
-imagesFilter.forEach((image) => {
-    image.isFavorite = true;
-});
-
-// Affichage des favoris
-createCard(imagesFilter);
-
-// Récupération de la galerie
-const gallery = document.querySelector(".gallery");
-
-// Boutons de filtre
-const btn = document.querySelectorAll(".btn:not(#btn-clean)");
-
-// Compteur de favoris
-const countMedia = document.querySelector(".favoris-count");
-
-function updateCount() {
-    const n = gallery.children.length;
-    countMedia.textContent = `${n} média${n > 1 ? "s" : ""}`;
-}
-
-updateCount();
-
-// Gestion des interactions
-activateFavoriteButtons(
-    gallery,
-    imagesFilter,
-    favorites,
-    (media, btn) => {
-
-        if (!media.isFavorite) {
-
-            // Supprimer la carte de l'affichage
-            btn.closest(".gallery-image").remove();
-
-            // Mettre à jour le tableau
-            const index = imagesFilter.findIndex(
-                image => image.id === media.id
-            );
-
-            if (index !== -1) {
-                imagesFilter.splice(index, 1);
-            }
-
-            // Actualiser le compteur
-            updateCount();
+        function updateCount() {
+            if (!countMedia) return;
+            const n = favoriteMedias.length;
+            countMedia.textContent = `${n} média${n > 1 ? "s" : ""}`;
         }
 
+        const controls = setupControls({
+            buttons: document.querySelectorAll(".btn:not(#btn-clean)"),
+            select: document.querySelector("#select-wrapper"),
+            getItems: () => favoriteMedias,
+            transform: sortMedias,
+            emptyMessage: "Aucun favori à afficher.",
+        });
+
+        updateCount();
+
+        activateFavoriteButtons(gallery, medias, favorites, (media, btn) => {
+            if (media.isFavorite) return;
+
+            const index = favoriteMedias.indexOf(media);
+            if (index !== -1) favoriteMedias.splice(index, 1);
+
+            btn.closest(".gallery-image")?.remove();
+            updateCount();
+
+            if (!gallery.querySelector(".gallery-image")) controls.refresh();
+        });
+
+        btnClean?.addEventListener("click", () => {
+            if (favoriteMedias.length === 0) return;
+            if (!window.confirm("Supprimer tous vos favoris ?")) return;
+
+            favoriteMedias.forEach((media) => {
+                media.isFavorite = false;
+            });
+            favoriteMedias.length = 0; 
+            favorites.clear();
+            saveFavorites(favorites);
+
+            updateCount();
+            controls.refresh();
+        });
+    } catch (error) {
+        console.error(error);
+        showGalleryMessage("Impossible de charger vos favoris. Réessayez plus tard.", { error: true });
     }
-);
+}
 
-addActifClassOnBtn(btn);
-
-filterByCategory(btn, imagesFilter, gallery);
-
-const btnClean = document.querySelector("#btn-clean");
-
-btnClean.addEventListener("click", () => {
-    if (!gallery.hasChildNodes()) return;
-
-    gallery.replaceChildren();
-    favorites.clear();
-    localStorage.removeItem("favorites");
-    updateCount();
-});
-
-const selectWrapper = document.querySelector("#select-wrapper");
-
-const sortImages = (order) =>
-    order === "recent" ? [...imagesFilter] : [...imagesFilter].reverse();
-
-selectWrapper.addEventListener("change", (e) => {
-    gallery.replaceChildren();
-    createCard(sortImages(e.target.value));
-});
+init();
