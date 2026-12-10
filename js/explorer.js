@@ -1,61 +1,62 @@
 import {
-    getDatasPixabay,
-    createCard,
-    getStorage,
-    filterByCategory,
     initTheme,
+    loadMedias,
+    searchMedias,
     activateFavoriteButtons,
-    addActifClassOnBtn,
-} from './gallery.js';
+    setupControls,
+    showGalleryMessage,
+} from "./gallery.js";
 
-initTheme();
+const DATA_URL = "../images.json";
+const MIN_LIKES = 1000;
+const MIN_RATING = 3.5;
 
-const gallery = document.querySelector(".gallery");
-const btn = document.querySelectorAll(".btn:not(#btn-clean)");
-
-const medias = await getDatasPixabay('../images.json');
-
-const savedFavorites = getStorage("favorites");
-
-const favorites = new Set(JSON.parse(savedFavorites || "[]"));
-
-medias.forEach((media) => {
-    media.isFavorite = favorites.has(media.id);
-});
-
-createCard(medias);
-
-filterByCategory(btn, medias, gallery);
-
-activateFavoriteButtons(gallery, medias, favorites);
-
-addActifClassOnBtn(btn);
-
-const selectWrapper = document.querySelector("#select-wrapper");
-
-function selectOptionFilter() {
-    selectWrapper.addEventListener("change", (e) => {
-        gallery.replaceChildren();
-        const optionSelected = e.target.value;
-
-        if (optionSelected === "populaire") {
-            const filterByLikes = medias.filter(item => item.likes > 1000);
-            createCard(filterByLikes)
-        } else if (optionSelected === "notes") {
-            const filterByRating = medias.filter(item => item.rating > 3.5);
-            createCard(filterByRating)
-        } else {
-            createCard(medias);
-        }
-    })
+function applySelect(list, value) {
+    switch (value) {
+        case "populaire":
+            return list.filter((media) => media.likes > MIN_LIKES);
+        case "notes":
+            return list.filter((media) => media.rating > MIN_RATING);
+        default:
+            return list;
+    }
 }
 
-selectOptionFilter();
+async function init() {
+    initTheme();
 
-const btnClean = document.querySelector("#btn-clean");
-const allMediaBtns = document.querySelector("#all");
+    const gallery = document.querySelector(".gallery");
+    const btnClean = document.querySelector("#btn-clean");
+    const searchTitle = document.querySelector("#search-title");
+    const searchInput = document.querySelector("#input-search");
 
-btnClean.addEventListener("click", () => {
-    selectWrapper.value = btnClean.dataset.value;
-    allMediaBtns.click();
-});
+    try {
+        const { medias, favorites } = await loadMedias(DATA_URL);
+
+        const rawQuery = (new URLSearchParams(window.location.search).get("q") ?? "").trim();
+
+        if (searchInput) searchInput.value = rawQuery;      
+        if (searchTitle) searchTitle.textContent = rawQuery; 
+
+        const baseMedias = searchMedias(medias, rawQuery);
+
+        activateFavoriteButtons(gallery, medias, favorites);
+
+        const controls = setupControls({
+            buttons: document.querySelectorAll(".btn:not(#btn-clean)"),
+            select: document.querySelector("#select-wrapper"),
+            getItems: () => baseMedias,
+            transform: applySelect,
+        });
+
+        // Réinitialise les filtres 
+        btnClean?.addEventListener("click", () => {
+            controls.reset(btnClean.dataset.value);
+        });
+    } catch (error) {
+        console.error(error);
+        showGalleryMessage("Impossible de charger les médias. Réessayez plus tard.", { error: true });
+    }
+}
+
+init();
