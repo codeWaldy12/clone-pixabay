@@ -190,7 +190,18 @@ input:focus {
     aspect-ratio: auto;
 }
 
-.exploration-carte{
+.gallery-empty {
+    column-span: all;
+    text-align: center;
+    padding: var(--space-7);
+    color: var(--clr-texte-muet);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-md);
+    width: 50%;
+    margin: var(--space-6) auto;
+}
+
+.exploration-carte {
     gap: var(--space-2);
 }
 
@@ -411,6 +422,11 @@ les elements  */
 
     .gallery {
         column-count: 4;
+    }
+
+    .gallery-empty {
+        width: 30%;
+        padding: var(--space-9);
     }
 
     .btn-icone svg {
