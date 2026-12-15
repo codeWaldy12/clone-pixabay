@@ -9,6 +9,8 @@
     --clr-focus: #20231F;
     --clr-danger: #B3261E;
     --clr-overlay: rgba(20, 14, 18, .55);
+    --clr-like: #E02424;
+    --clr-viewer-bar: #111111;
 
     --radius-card: 12px;
     --radius-panel: 16px;

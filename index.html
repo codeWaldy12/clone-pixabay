@@ -29,16 +29,17 @@
     
     <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/main.css">
-    <script type="module" src="js/main.js"></script>
 
     <title>Visuora – Galerie de plus de 500 médias libres de droits</title>
+    <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+    <script type="module" src="js/pages/home.js"></script>
 </head>
 <body>
     <header class="flex-around">
 
         <div class="flex-center hamburger-container">
             <label class="burger" for="burger">
-                <input type="checkbox" id="burger">
+                <input type="checkbox" id="burger" aria-label="Ouvrir le menu">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -77,7 +78,7 @@
         <!-- changement de theme  -->
         <div class="toggle-switch">
             <label class="switch-label">
-                <input type="checkbox" aria-label="theme sombre" class="checkbox">
+                <input type="checkbox" aria-label="Thème sombre" class="checkbox">
                 <span class="slider"></span>
             </label>
         </div>  
@@ -116,10 +117,10 @@
             <!-- bouttons de filtres  -->
             <div class="container-btn flex-center-y m-90">
                 <span class="tendance">Tendances</span>
-                <span class="tendance-btn">nature</span>
-                <span class="tendance-btn">montagne</span>
-                <span class="tendance-btn">bureau</span>
-                <span class="tendance-btn">café</span>
+                <a href="explorer.html?q=nature" class="tendance-btn">nature</a>
+                <a href="explorer.html?q=paysage" class="tendance-btn">paysage</a>
+                <a href="explorer.html?q=ville" class="tendance-btn">ville</a>
+                <a href="explorer.html?q=fleurs" class="tendance-btn">fleurs</a>
             </div>
         </section>
 
@@ -137,7 +138,7 @@
                 <button type="button" class="btn" data-category="architecture">Architecture</button>
             </div>
 
-            <!-- gallerie photo  -->
+            <!-- galerie photo  -->
             <div class="exploration-carte grid-cols-2">
                 <div class="gallery">
                 </div>
