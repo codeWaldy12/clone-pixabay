@@ -1,0 +1,94 @@
+.grid-cols-2 .gallery {
+    grid-column: span 2;
+}
+
+.gallery {
+    column-count: 3;
+    column-gap: var(--space-3);
+}
+
+.gallery-image {
+    position: relative;
+    break-inside: avoid;
+    margin-bottom: var(--space-3);
+    cursor: pointer;
+    filter: brightness(1);
+    transition: filter var(--transition-fast);
+}
+
+.gallery-image img {
+    width: 100%;
+    aspect-ratio: auto;
+}
+
+.gallery-empty,
+.gallery-error {
+    column-span: all;
+    text-align: center;
+    padding: var(--space-7);
+    color: var(--clr-texte-muet);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-md);
+    width: 50%;
+    margin: var(--space-6) auto;
+}
+
+/* Boutons favori et telechargement sur la carte */
+.icone-container {
+    position: absolute;
+    bottom: 0;
+    gap: var(--space-2);
+    width: 100%;
+}
+
+.btn-icone svg,
+.btn-download svg {
+    width: var(--text-body);
+    height: var(--text-body);
+    pointer-events: none;
+}
+
+.btn-icone path,
+.btn-download path {
+    pointer-events: none;
+}
+
+.btn-icone.fill {
+    color: var(--clr-like);
+}
+
+.btn-icone.fill svg path {
+    fill: currentColor;
+}
+
+/* Appareil avec survol : filtre sur la carte et boutons visibles au survol ou au focus */
+@media (hover: hover) {
+
+    .btn-icone,
+    .btn-download {
+        opacity: 0;
+    }
+
+    .gallery-image:focus-within .btn-icone,
+    .gallery-image:hover .btn-icone,
+    .gallery-image:focus-within .btn-download,
+    .gallery-image:hover .btn-download {
+        opacity: 1;
+    }
+
+    .gallery-image:hover,
+    .gallery-image:focus-within {
+        filter: brightness(.75);
+    }
+}
+
+@media (hover: none) {
+
+    .icone-container {
+        display: none;
+    }
+
+    .gallery-image:active {
+        filter: brightness(.85);
+    }
+}

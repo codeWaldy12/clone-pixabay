@@ -1,16 +1,8 @@
-#Clone Unsplash
+# Visuora (clone de Pixabay)
 
-##Description:
+Galerie de médias libres de droits : exploration, recherche, favoris (stockés sur l'appareil),
+téléchargement, visionneuse plein écran sur mobile, thème clair/sombre.
 
-Ce projet ce base sur le fonctionnement du site de pixabay qui met à la disposiiton des usagers des images,
-ainsi que des vidéos en libres accès mais parfois payantes.
+## Langages
 
-##Statut du projet
-
-En cours de développement.
-
-##Langages Utilisés
-
-- HTML
-- CSS
-- JAVASCRIPT
+HTML, CSS, JavaScript (modules ES, aucune dépendance).
